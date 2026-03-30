@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Contact Map</title>
+
+  https://unpkg.com/leaflet@1.9.3/dist/leaflet.css
+  https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css
+  https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css
+
+  <style>
+    #map { height: 100vh; width: 100%; }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+https://unpkg.com/leaflet@1.9.3/dist/leaflet.js
+https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js
+
+<script>
+  async function load() {
+    const res = await fetch('/api/locations');
+    const people = await res.json();
+
+    const map = L.map('map').setView([20, 0], 2);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+
+    const clusterGroup = L.markerClusterGroup();
+
+    people.forEach(p => {
+      const [lng, lat] = p.coords;
+
+      const popup = `
+        <strong>📍 ${p.name}</strong><br>
+        📧 ${p.email}<br>
+        📍 ${p.city}${p.state ? ', ' + p.state : ''}<br>
+        🌎 ${p.country}
+      `;
+
+      clusterGroup.addLayer(L.marker([lat, lng]).bindPopup(popup));
+    });
+
+    map.addLayer(clusterGroup);
+  }
+
+  load();
+</script>
+</body>
+</html>
